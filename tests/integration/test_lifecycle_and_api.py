@@ -103,10 +103,44 @@ def test_api_lifecycle_auth_and_persistence(tmp_path: Path) -> None:
     assert r17["passed"] is False
     assert r18["passed"] is True
 
-    # Built React dashboard SPA served when frontend/dist exists
-    spa = client.get("/")
-    assert spa.status_code == 200
-    assert "DriftGuard" in spa.text
+    # Built React dashboard SPA served when frontend/dist exists; JSON status fallback in API-only CI
+    root = client.get("/")
+    assert root.status_code == 200
+    frontend_index = Path(__file__).resolve().parents[2] / "frontend" / "dist" / "index.html"
+    if frontend_index.exists():
+        assert "text/html" in root.headers["content-type"]
+        assert "DriftGuard" in root.text
+    else:
+        payload = root.json()
+        assert payload["service"] == "DriftGuard"
+        assert payload["status"] == "ok"
+        assert payload["docs"] == "/docs"
+        assert payload["health"] == "/health"
+        assert payload["ui_built"] is False
+
+
+@pytest.mark.integration
+def test_root_fallback_when_frontend_dist_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import driftguard.api.app as app_module
+
+    monkeypatch.setattr(app_module, "_FRONTEND_DIST", tmp_path / "no_frontend_dist")
+    cfg = Settings(
+        DRIFTGUARD_ENV="local",
+        DATABASE_URL=f"sqlite:///{tmp_path / 'fallback.db'}",
+        ARTIFACT_ROOT=tmp_path / "artifacts",
+        DRIFTGUARD_DEMO_MODE=True,
+    )
+    client = TestClient(create_app(cfg))
+    resp = client.get("/")
+    assert resp.status_code == 200
+    payload = resp.json()
+    assert payload["service"] == "DriftGuard"
+    assert payload["status"] == "ok"
+    assert payload["docs"] == "/docs"
+    assert payload["health"] == "/health"
+    assert payload["ui_built"] is False
 
 
 @pytest.mark.integration

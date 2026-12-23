@@ -22,6 +22,8 @@ from driftguard.storage.artifacts import LocalArtifactStore
 from driftguard.storage.db import create_db_engine, init_db, make_session_factory
 from driftguard.storage.repositories import DriftGuardRepository
 
+_FRONTEND_DIST = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     cfg = settings or get_settings()
@@ -103,7 +105,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(router)
 
     # Serve pre-built React dashboard from frontend/dist when present (single-container deploy).
-    frontend_dist = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+    frontend_dist = _FRONTEND_DIST
     if frontend_dist.exists() and (frontend_dist / "index.html").exists():
         assets_dir = frontend_dist / "assets"
         if assets_dir.exists():
@@ -121,5 +123,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             ):
                 return FileResponse(candidate)
             return FileResponse(frontend_dist / "index.html")
+    else:
+
+        @app.get("/")
+        def root_status() -> dict[str, object]:
+            return {
+                "service": "DriftGuard",
+                "status": "ok",
+                "version": __version__,
+                "docs": "/docs",
+                "health": "/health",
+                "ui_built": False,
+            }
 
     return app
