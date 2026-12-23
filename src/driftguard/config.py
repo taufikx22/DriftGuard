@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
@@ -131,8 +132,29 @@ class EvaluationConfig(BaseModel):
     bootstrap_samples: int = Field(default=1000, ge=100, le=20000)
 
 
+def resolve_repo_root() -> Path:
+    """Resolve the repository/app root for both editable and wheel (site-packages) installs."""
+    candidates: list[Path] = []
+    env_root = os.getenv("DRIFTGUARD_REPO_ROOT", "").strip()
+    if env_root:
+        candidates.append(Path(env_root))
+    candidates.append(Path.cwd())
+    candidates.append(Path("/app"))
+    file_parents = Path(__file__).resolve().parents
+    if len(file_parents) > 2:
+        candidates.append(file_parents[2])
+    for candidate in candidates:
+        if (candidate / "configs").is_dir() or (candidate / "scripts").is_dir():
+            return candidate.resolve()
+    return Path.cwd().resolve()
+
+
 def load_yaml(path: str | Path) -> dict[str, Any]:
     file_path = Path(path)
+    if not file_path.exists() and not file_path.is_absolute():
+        fallback = resolve_repo_root() / file_path
+        if fallback.exists():
+            file_path = fallback
     if not file_path.exists():
         raise FileNotFoundError(f"Configuration file not found: {file_path}")
     raw = yaml.safe_load(file_path.read_text(encoding="utf-8"))

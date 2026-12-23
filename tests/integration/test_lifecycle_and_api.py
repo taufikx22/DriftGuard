@@ -125,7 +125,7 @@ def test_root_fallback_when_frontend_dist_missing(
 ) -> None:
     import driftguard.api.app as app_module
 
-    monkeypatch.setattr(app_module, "_FRONTEND_DIST", tmp_path / "no_frontend_dist")
+    monkeypatch.setattr(app_module, "resolve_frontend_dist", lambda: None)
     cfg = Settings(
         DRIFTGUARD_ENV="local",
         DATABASE_URL=f"sqlite:///{tmp_path / 'fallback.db'}",

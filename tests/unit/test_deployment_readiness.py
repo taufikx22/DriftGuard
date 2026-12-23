@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from driftguard.config import Settings
+import pytest
+from fastapi.testclient import TestClient
+
+from driftguard.api.app import create_app
+from driftguard.config import Settings, resolve_repo_root
 from driftguard.storage.artifacts import LocalArtifactStore
 from driftguard.storage.db import (
     create_db_engine,
@@ -82,3 +86,40 @@ def test_seed_database_is_idempotent_and_loads_live_snapshot(tmp_path: Path) -> 
     assert repo.count_runs() == runs_first
     assert len(repo.list_decisions(limit=100)) == decs_first
     assert len(repo.list_incidents()) == incs_first
+
+
+def test_create_app_serves_spa_from_env_frontend_dist(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dist_dir = tmp_path / "dist"
+    assets_dir = dist_dir / "assets"
+    assets_dir.mkdir(parents=True)
+    (dist_dir / "index.html").write_text(
+        "<!doctype html><html><title>DriftGuard Env SPA</title></html>",
+        encoding="utf-8",
+    )
+    (assets_dir / "app.js").write_text("console.log('ok');", encoding="utf-8")
+
+    monkeypatch.setenv("DRIFTGUARD_FRONTEND_DIST", str(dist_dir))
+    cfg = Settings(
+        DRIFTGUARD_ENV="production",
+        DATABASE_URL=f"sqlite:///{tmp_path / 'spa_env.db'}",
+        ARTIFACT_ROOT=tmp_path / "artifacts",
+        DRIFTGUARD_DEMO_MODE=True,
+    )
+    client = TestClient(create_app(cfg))
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert "text/html" in resp.headers["content-type"]
+    assert "DriftGuard Env SPA" in resp.text
+    asset_resp = client.get("/assets/app.js")
+    assert asset_resp.status_code == 200
+    assert "console.log('ok');" in asset_resp.text
+
+
+def test_resolve_repo_root_prefers_env(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "configs").mkdir()
+    monkeypatch.setenv("DRIFTGUARD_REPO_ROOT", str(tmp_path))
+    assert resolve_repo_root() == tmp_path.resolve()

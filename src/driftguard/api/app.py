@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -15,14 +16,29 @@ from sqlalchemy import text
 from driftguard import __version__
 from driftguard.api.rate_limit import LiveRerunLimiter
 from driftguard.api.routes import metrics_response, router
-from driftguard.config import Settings, get_settings
+from driftguard.config import Settings, get_settings, resolve_repo_root
 from driftguard.logging import configure_logging
 from driftguard.observability import init_telemetry
 from driftguard.storage.artifacts import LocalArtifactStore
 from driftguard.storage.db import create_db_engine, init_db, make_session_factory
 from driftguard.storage.repositories import DriftGuardRepository
 
-_FRONTEND_DIST = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+
+def resolve_frontend_dist() -> Path | None:
+    """Locate the built frontend dist directory containing index.html."""
+    candidates: list[Path] = []
+    env_dist = os.getenv("DRIFTGUARD_FRONTEND_DIST", "").strip()
+    if env_dist:
+        candidates.append(Path(env_dist))
+    candidates.append(Path.cwd() / "frontend" / "dist")
+    candidates.append(Path("/app/frontend/dist"))
+    file_parents = Path(__file__).resolve().parents
+    if len(file_parents) > 3:
+        candidates.append(file_parents[3] / "frontend" / "dist")
+    for candidate in candidates:
+        if (candidate / "index.html").is_file():
+            return candidate.resolve()
+    return None
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -41,7 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if cfg.auto_seed:
             import sys
 
-            repo_root = str(Path(__file__).resolve().parents[3])
+            repo_root = str(resolve_repo_root())
             if repo_root not in sys.path:
                 sys.path.insert(0, repo_root)
             from scripts.seed_db import seed_database
@@ -105,8 +121,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(router)
 
     # Serve pre-built React dashboard from frontend/dist when present (single-container deploy).
-    frontend_dist = _FRONTEND_DIST
-    if frontend_dist.exists() and (frontend_dist / "index.html").exists():
+    frontend_dist = resolve_frontend_dist()
+    if frontend_dist is not None and (frontend_dist / "index.html").is_file():
         assets_dir = frontend_dist / "assets"
         if assets_dir.exists():
             app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")

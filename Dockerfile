@@ -24,6 +24,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     DRIFTGUARD_LIVE_RERUN_PER_IP_PER_HOUR=6 \
     DRIFTGUARD_LIVE_RERUN_DAILY_GLOBAL_CAP=60 \
     DRIFTGUARD_LIVE_MAX_CONCURRENT=2 \
+    DRIFTGUARD_FRONTEND_DIST=/app/frontend/dist \
+    DRIFTGUARD_REPO_ROOT=/app \
     DATABASE_URL=sqlite:////app/data_state/driftguard.db \
     ARTIFACT_ROOT=/app/data_state/artifacts
 
@@ -49,6 +51,8 @@ COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 RUN mkdir -p /app/data_state/artifacts && chown -R driftguard:driftguard /app
 
 USER driftguard
+
+RUN test -f /app/frontend/dist/index.html && test -r /app/frontend/dist/index.html
 
 EXPOSE 8000
 
