@@ -1,0 +1,7 @@
+env: local
+log_level: INFO
+database_url: sqlite:///./.driftguard/driftguard.db
+artifact_root: ./.driftguard/artifacts
+max_workers: 4
+cache_enabled: true
+otel_enabled: true

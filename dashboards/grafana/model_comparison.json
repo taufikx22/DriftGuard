@@ -1,0 +1,29 @@
+{
+  "uid": "driftguard-model-comparison",
+  "title": "DriftGuard — Model Comparison",
+  "tags": ["driftguard", "models"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "bargauge",
+      "title": "Latest Quality Score by System Version",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "driftguard_last_run_quality", "legendFormat": "{{system_version}} ({{tier}})", "refId": "A" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Token Throughput by System",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 9 },
+      "targets": [
+        { "expr": "sum by (system_version, direction) (driftguard_tokens_total)", "legendFormat": "{{system_version}} {{direction}}", "refId": "A" }
+      ]
+    }
+  ]
+}

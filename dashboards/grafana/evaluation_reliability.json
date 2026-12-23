@@ -1,0 +1,41 @@
+{
+  "uid": "driftguard-eval-reliability",
+  "title": "DriftGuard — Evaluation Reliability",
+  "tags": ["driftguard", "reliability"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Provider Timeouts",
+      "gridPos": { "h": 5, "w": 8, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sum(driftguard_provider_timeouts_total)", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Provider Retries",
+      "gridPos": { "h": 5, "w": 8, "x": 8, "y": 0 },
+      "targets": [{ "expr": "sum(driftguard_provider_retries_total)", "refId": "A" }]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Evaluator Crash Faults",
+      "gridPos": { "h": 5, "w": 8, "x": 16, "y": 0 },
+      "targets": [{ "expr": "sum(driftguard_evaluator_errors_total)", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Run Duration p95 (seconds)",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 5 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum by (le, tier) (rate(driftguard_evaluation_run_duration_seconds_bucket[5m])))", "legendFormat": "{{tier}}", "refId": "A" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "uid": "driftguard-slice-regressions",
+  "title": "DriftGuard — Slice Regressions",
+  "tags": ["driftguard", "slices"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "bargauge",
+      "title": "Blocking Slice Regressions by Slice & Metric",
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "sum by (slice_key, metric) (driftguard_slice_regressions_total)", "legendFormat": "{{slice_key}} ({{metric}})", "refId": "A" }
+      ]
+    }
+  ]
+}

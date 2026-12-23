@@ -1,0 +1,23 @@
+name: default
+tier: smoke
+dataset: evals/datasets/smoke.jsonl
+evaluators:
+  - exact_match
+  - semantic_match
+  - structured_output
+  - tool_call
+  - retrieval
+  - citation
+  - groundedness
+  - safety
+  - llm_judge
+judge:
+  model: deterministic-rubric-v1
+  routing: selective # only run judge on free-form, hard, high-risk, or uncertain cases
+  cache_enabled: true
+concurrency: 4
+timeout_seconds: 15.0
+max_retries: 2
+cost_budget_usd: 2.0
+random_seed: 42
+bootstrap_samples: 1000

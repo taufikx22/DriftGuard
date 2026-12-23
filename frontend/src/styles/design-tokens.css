@@ -1,0 +1,71 @@
+/* ==========================================================================
+   DriftGuard Design System Tokens — Swiss Editorial Light Mode (Mockup 1)
+   Brand Mark: Logo 4 (Swiss Gate Latch)
+   ========================================================================== */
+
+:root {
+  /* Brand Identity (from Logo 4) */
+  --dg-brand-graphite: #1d2125;
+  --dg-brand-steel: #2e5381;
+  --dg-brand-signal: #ff4a4b;
+
+  /* Surfaces (strictly flat — no gradients, no glassmorphism) */
+  --dg-bg-canvas: #f8f9fa;
+  --dg-bg-sidebar: #fbfbfc;
+  --dg-bg-surface: #ffffff;
+  --dg-bg-subtle: #f3f4f6;
+  --dg-bg-hover: #f1f3f5;
+  --dg-bg-active-nav: #eef2f6;
+
+  /* Hairline Borders (1px solid, high discipline) */
+  --dg-border-subtle: #e5e7eb;
+  --dg-border-default: #d8dce2;
+  --dg-border-strong: #c4cbd4;
+
+  /* Typography Ink */
+  --dg-text-primary: #111827;
+  --dg-text-secondary: #4b5563;
+  --dg-text-muted: #6b7280;
+  --dg-text-faint: #9ca3af;
+
+  /* Semantic Release Gate Signals (reserved strictly for status & deltas) */
+  --dg-block-fg: #b91c1c;
+  --dg-block-accent: #dc2626;
+  --dg-block-bg: #fef2f2;
+  --dg-block-border: #fecaca;
+
+  --dg-warn-fg: #92400e;
+  --dg-warn-accent: #d97706;
+  --dg-warn-bg: #fffbeb;
+  --dg-warn-border: #fde68a;
+  --dg-warn-chip-bg: #fef3c7;
+
+  --dg-pass-fg: #047857;
+  --dg-pass-accent: #10b981;
+  --dg-pass-bg: #ecfdf5;
+  --dg-pass-border: #a7f3d0;
+
+  /* Typography */
+  --dg-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --dg-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Radii (crisp, architectural — never overly bubbly) */
+  --dg-radius-xs: 3px;
+  --dg-radius-sm: 4px;
+  --dg-radius-md: 6px;
+  --dg-radius-lg: 8px;
+
+  /* Layout Dimensions */
+  --dg-sidebar-width: 272px;
+  --dg-topbar-height: 44px;
+
+  /* Elevation: deliberately flat; use hairline borders instead of drop shadows */
+  --dg-shadow-none: none;
+  --dg-shadow-popover: 0 1px 3px rgba(17, 24, 39, 0.06);
+}
+
+.dg-tabular {
+  font-family: var(--dg-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}

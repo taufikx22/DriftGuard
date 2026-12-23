@@ -1,0 +1,48 @@
+{
+  "uid": "driftguard-release-health",
+  "title": "DriftGuard — Release Health",
+  "tags": ["driftguard", "release-gate"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Total Evaluation Runs",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sum(driftguard_evaluation_runs_total)", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "PASS Decisions",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "targets": [{ "expr": "sum(driftguard_release_decisions_total{decision=\"PASS\"})", "refId": "A" }]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "BLOCK Decisions",
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "targets": [{ "expr": "sum(driftguard_release_decisions_total{decision=\"BLOCK\"})", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Evaluator Errors",
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "targets": [{ "expr": "sum(driftguard_evaluator_errors_total)", "refId": "A" }]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Decisions Over Time",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 5 },
+      "targets": [
+        { "expr": "sum by (decision) (driftguard_release_decisions_total)", "legendFormat": "{{decision}}", "refId": "A" }
+      ]
+    }
+  ]
+}

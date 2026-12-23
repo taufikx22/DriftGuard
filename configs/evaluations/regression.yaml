@@ -1,0 +1,23 @@
+name: regression
+tier: full
+dataset: evals/datasets/full.jsonl
+evaluators:
+  - exact_match
+  - semantic_match
+  - structured_output
+  - tool_call
+  - retrieval
+  - citation
+  - groundedness
+  - safety
+  - llm_judge
+judge:
+  model: deterministic-rubric-v1
+  routing: selective
+  cache_enabled: true
+concurrency: 6
+timeout_seconds: 15.0
+max_retries: 2
+cost_budget_usd: 10.0
+random_seed: 42
+bootstrap_samples: 2000

@@ -1,0 +1,7 @@
+env: ci
+log_level: WARNING
+database_url: sqlite:///./.driftguard/ci_driftguard.db
+artifact_root: ./.driftguard/ci_artifacts
+max_workers: 4
+cache_enabled: true
+otel_enabled: false

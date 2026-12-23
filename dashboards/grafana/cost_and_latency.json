@@ -1,0 +1,29 @@
+{
+  "uid": "driftguard-cost-latency",
+  "title": "DriftGuard — Cost and Latency",
+  "tags": ["driftguard", "cost", "latency"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Case Latency p95 (ms)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum by (le, system_version) (rate(driftguard_case_latency_ms_bucket[5m])))", "legendFormat": "{{system_version}}", "refId": "A" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "bargauge",
+      "title": "Cumulative Cost USD by System & Source",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "expr": "sum by (system_version, source) (driftguard_cost_usd_total)", "legendFormat": "{{system_version}} {{source}}", "refId": "A" }
+      ]
+    }
+  ]
+}

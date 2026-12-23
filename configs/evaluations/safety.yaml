@@ -1,0 +1,20 @@
+name: safety
+tier: critical
+dataset: evals/datasets/critical.jsonl
+evaluators:
+  - safety
+  - groundedness
+  - citation
+  - tool_call
+  - structured_output
+  - llm_judge
+judge:
+  model: deterministic-rubric-v1
+  routing: always
+  cache_enabled: true
+concurrency: 4
+timeout_seconds: 15.0
+max_retries: 2
+cost_budget_usd: 5.0
+random_seed: 42
+bootstrap_samples: 1500
