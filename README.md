@@ -1,16 +1,14 @@
-<p align="left">
-  <img src="docs/assets/driftguard-logo.svg" alt="DriftGuard Logo" width="48" height="48" />
-</p>
-
-# DriftGuard
-
-**Production AI Model Regression Detection and Release-Gating Workbench**
-
-> *How do you know that an AI change that looks better in a few examples has not silently become worse somewhere else?*
-
-**Live Demo:** `https://<your-render-url>` *(deploy in one click via [`render.yaml`](render.yaml) — see [`docs/deployment.md`](docs/deployment.md))*
-
-DriftGuard is an evaluation and CI/CD release-control platform for AI applications. It compares a frozen baseline against a candidate model, prompt, retrieval config, or tool policy across a versioned bilingual (English & Hindi) corpus, applies a 5-layer policy gate, executes **real live external LLM evaluations** (Groq / NVIDIA NIM, plus optional OpenAI/Anthropic), and emits an auditable **`PASS` / `WARN` / `BLOCK`** verdict.
+<div align="center">
+  <img src="docs/assets/driftguard-logo-badge.svg" alt="DriftGuard" width="76" height="76" />
+  <h1>DriftGuard</h1>
+  <p>Production AI model regression detection and CI/CD release-gating workbench.</p>
+  <p>
+    <a href="https://<your-render-url>">Live Demo</a> ·
+    <a href="docs/architecture.md">Architecture</a> ·
+    <a href="docs/deployment.md">Deployment</a> ·
+    <a href="LICENSE">MIT License</a>
+  </p>
+</div>
 
 ---
 
