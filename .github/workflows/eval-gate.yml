@@ -1,0 +1,76 @@
+name: DriftGuard Release Gate
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "configs/**"
+      - "src/driftguard/models/**"
+      - "src/driftguard/evaluators/**"
+      - "src/driftguard/regression/**"
+      - "evals/**"
+      - "data/**"
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: "Candidate system version to evaluate"
+        required: true
+        default: "healthy_v18"
+        type: string
+      dataset:
+        description: "Dataset tier (smoke | critical | full)"
+        required: true
+        default: "critical"
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  eval-gate:
+    name: Evaluate Candidate vs Baseline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv & Python 3.12
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+
+      - name: Install DriftGuard
+        run: uv pip install --system -e .
+
+      - name: Run DriftGuard regression gate
+        id: gate
+        run: |
+          CANDIDATE="${{ github.event.inputs.candidate || 'healthy_v18' }}"
+          DATASET="${{ github.event.inputs.dataset || 'critical' }}"
+          CFG="configs/evaluations/default.yaml"
+          if [ "$DATASET" = "critical" ]; then CFG="configs/evaluations/safety.yaml"; fi
+          if [ "$DATASET" = "full" ]; then CFG="configs/evaluations/regression.yaml"; fi
+          python -m driftguard compare \
+            --dataset "$DATASET" \
+            --baseline baseline_v17 \
+            --candidate "$CANDIDATE" \
+            --config "$CFG" \
+            --policy configs/policies/release_policy.yaml \
+            --format markdown \
+            --output driftguard_report.md \
+            --fail-on-block
+
+      - name: Write GitHub Step Summary
+        if: always()
+        run: |
+          if [ -f driftguard_report.md ]; then
+            cat driftguard_report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: driftguard-release-report
+          path: driftguard_report.md
+          retention-days: 30

@@ -1,0 +1,44 @@
+# Render Blueprint for one-click cloud deployment (PostgreSQL + single-container DriftGuard API & Dashboard)
+databases:
+  - name: driftguard-db
+    databaseName: driftguard
+    user: driftguard
+    plan: free
+
+services:
+  - type: web
+    name: driftguard
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DRIFTGUARD_ENV
+        value: production
+      - key: DRIFTGUARD_AUTO_SEED
+        value: "true"
+      - key: DRIFTGUARD_DEMO_MODE
+        value: "true"
+      - key: DRIFTGUARD_CORS_ORIGINS
+        value: "*"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: driftguard-db
+          property: connectionString
+      # Optional admin key for write-locking incident promotion (live smoke reruns stay publicly rate-limited)
+      - key: DRIFTGUARD_API_KEY
+        generateValue: true
+      # Live LLM provider API keys (prompted securely in Render Dashboard; never committed to git)
+      - key: GROQ_API_KEY
+        sync: false
+      - key: NVIDIA_API_KEY
+        sync: false
+      # Public demo live-rerun rate-limit & concurrency settings
+      - key: DRIFTGUARD_LIVE_CONCURRENCY
+        value: "8"
+      - key: DRIFTGUARD_LIVE_RERUN_PER_IP_PER_HOUR
+        value: "6"
+      - key: DRIFTGUARD_LIVE_RERUN_DAILY_GLOBAL_CAP
+        value: "60"
+      - key: DRIFTGUARD_LIVE_MAX_CONCURRENT
+        value: "2"

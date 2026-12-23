@@ -1,0 +1,46 @@
+# Version control & local specs
+.git
+.gitignore
+6_Model_Regression_Detection_System.md
+driftguard-design-handoff.zip
+
+# Secrets & local runtime state (NEVER bake into images)
+.env
+.env.*
+!.env.example
+.driftguard
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+artifacts
+
+# Python virtualenvs & caches
+.venv
+venv
+env
+ENV
+__pycache__
+*.py[cod]
+*.egg-info
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+
+# Frontend build artifacts & node_modules (rebuilt in Stage 1)
+frontend/node_modules
+frontend/dist
+frontend/.vite
+
+# Local scratch reports & editor metadata
+reports/generated
+.vscode
+.idea
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

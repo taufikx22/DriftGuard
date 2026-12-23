@@ -1,6 +1,5 @@
-# Markdown files
+# Private spec notes (keep local)
 6_Model_Regression_Detection_System.md
-*.md
 
 # Python & Virtual Environments
 __pycache__/
@@ -23,6 +22,11 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Virtual Environments
 venv/
@@ -33,6 +37,23 @@ ENV/
 # Environment variables & secrets
 .env
 .env.local
+.env.*.local
+
+# Local runtime state & databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+.driftguard/
+artifacts/
+reports/generated/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
 
 # IDEs & Editors
 .idea/
@@ -43,3 +64,9 @@ ENV/
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Local design handoff & scratch archives
+driftguard-design-handoff.zip
+
+# Local planning/spec notes (optional — remove if you want this public)
+6_Model_Regression_Detection_System.md

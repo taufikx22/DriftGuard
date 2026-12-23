@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: driftguard-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-driftguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-driftguard}
+      POSTGRES_DB: ${POSTGRES_DB:-driftguard}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-driftguard} -d ${POSTGRES_DB:-driftguard}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: driftguard-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DRIFTGUARD_ENV: production
+      DRIFTGUARD_AUTO_SEED: "true"
+      DRIFTGUARD_DEMO_MODE: "true"
+      DRIFTGUARD_API_KEY: ${DRIFTGUARD_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DRIFTGUARD_LIVE_CONCURRENCY: ${DRIFTGUARD_LIVE_CONCURRENCY:-8}
+      DRIFTGUARD_LIVE_RERUN_PER_IP_PER_HOUR: ${DRIFTGUARD_LIVE_RERUN_PER_IP_PER_HOUR:-6}
+      DRIFTGUARD_LIVE_RERUN_DAILY_GLOBAL_CAP: ${DRIFTGUARD_LIVE_RERUN_DAILY_GLOBAL_CAP:-60}
+      DRIFTGUARD_LIVE_MAX_CONCURRENT: ${DRIFTGUARD_LIVE_MAX_CONCURRENT:-2}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-driftguard}:${POSTGRES_PASSWORD:-driftguard}@postgres:5432/${POSTGRES_DB:-driftguard}
+      ARTIFACT_ROOT: /app/data_state/artifacts
+      DRIFTGUARD_CORS_ORIGINS: http://localhost:8000,http://localhost:5173
+    ports:
+      - "8000:8000"
+    volumes:
+      - artifact_data:/app/data_state/artifacts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      start_period: 25s
+      retries: 5
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: driftguard-prometheus
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - ./dashboards/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    container_name: driftguard-grafana
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-driftguard}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./dashboards/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards/grafana:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+
+volumes:
+  pg_data:
+  artifact_data:
