@@ -3,7 +3,7 @@
   <h1>DriftGuard</h1>
   <p>Production AI model regression detection and CI/CD release-gating workbench.</p>
   <p>
-    <a href="https://<your-render-url>">Live Demo</a> ·
+    <a href="https://driftguard-p3ab.onrender.com/">Live Demo</a> ·
     <a href="docs/architecture.md">Architecture</a> ·
     <a href="docs/deployment.md">Deployment</a> ·
     <a href="LICENSE">MIT License</a>
